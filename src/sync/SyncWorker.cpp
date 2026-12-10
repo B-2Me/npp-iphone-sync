@@ -144,6 +144,9 @@ void SyncWorker::doSync(const wchar_t* reason)
 
 void SyncWorker::run()
 {
+    std::error_code ec;
+    std::filesystem::create_directories(_s.localDir, ec);
+
     DirWatch wLocal, wRemote;
     bool localOk = wLocal.open(_s.localDir);
     bool remoteOk = wRemote.open(_s.remoteDir);
@@ -186,6 +189,20 @@ void SyncWorker::run()
         }
         if (usePoll && _s.autoSync && _s.pollSeconds > 0 && now >= nextPoll) {
             nextPoll = now + std::chrono::seconds(_s.pollSeconds);
+            bool changed = false;
+            if (!localOk && std::filesystem::is_directory(_s.localDir, ec))
+                changed = localOk = wLocal.open(_s.localDir);
+            if (!remoteOk && std::filesystem::is_directory(_s.remoteDir, ec))
+                changed = remoteOk = wRemote.open(_s.remoteDir);
+            if (changed) {
+                evts = { _hStop, _hKick };
+                if (localOk) evts.push_back(wLocal.ev);
+                if (remoteOk) evts.push_back(wRemote.ev);
+                hLocal = localOk ? wLocal.ev : nullptr;
+                hRemote = remoteOk ? wRemote.ev : nullptr;
+                logLine(_logFile, std::wstring(L"dir watch recovered (local=") +
+                    (localOk ? L"ok" : L"FAIL") + L", remote=" + (remoteOk ? L"ok" : L"FAIL") + L")");
+            }
             doSync(L"poll");
         }
     }

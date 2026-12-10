@@ -12,6 +12,17 @@ bool LocalFileStore::available()
     return fs::is_directory(_root, ec);
 }
 
+static bool isIgnoredRel(const std::wstring& rel)
+{
+    for (const auto& part : fs::path(rel)) {
+        const std::wstring n = part.wstring();
+        if (n == L".conflicts" || n == L".stfolder" || n == L".stignore"
+            || n == L".stversions" || n.rfind(L".syncthing.", 0) == 0)
+            return true;
+    }
+    return false;
+}
+
 bool LocalFileStore::list(std::vector<FileEntry>& out)
 {
     out.clear();
@@ -24,10 +35,10 @@ bool LocalFileStore::list(std::vector<FileEntry>& out)
         if (ec) { ec.clear(); }
 
         if (it->is_directory(ec)) {
-            // sync-internal folder — never descend or sync it
-            if (rel == L".conflicts") it.disable_recursion_pending();
+            // sync-internal folders — never descend or sync them
+            if (isIgnoredRel(rel)) it.disable_recursion_pending();
         } else if (it->is_regular_file(ec)) {
-            if (rel.rfind(L".conflicts/", 0) != 0) {
+            if (!isIgnoredRel(rel)) {
                 uint64_t size = it->file_size(ec);
                 if (ec) { ec.clear(); }
                 else {
