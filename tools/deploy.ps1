@@ -1,5 +1,7 @@
 # Deploys NppIphoneSync.dll into Notepad++'s plugin folder.
-# Run from an elevated (admin) PowerShell prompt.
+# Needs elevation for installed NPP (Program Files). Prefer tools\install.cmd
+# instead: it junctions the plugin dir to the build output, so future
+# rebuilds deploy automatically without elevation.
 param(
     [string]$DllPath = "$PSScriptRoot\..\build\bin64\Release\NppIphoneSync.dll",
     [string]$NppDir  = "$env:ProgramFiles\Notepad++"

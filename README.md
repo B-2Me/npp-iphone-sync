@@ -112,12 +112,17 @@ $cmake = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Comm
 
 ## Deploy
 
-```powershell
-# admin prompt
-tools\deploy.ps1
-```
+Recommended: double-click `tools\install.cmd` — it asks for elevation once
+(UAC) and creates a **junction** from
+`C:\Program Files\Notepad++\plugins\NppIphoneSync` to `build\bin64\Release`.
+After that, every `cmake --build` output is already "deployed" — just restart
+Notepad++.
 
-Copies the DLL to `C:\Program Files\Notepad++\plugins\NppIphoneSync\`.
+Alternative: `tools\deploy.ps1` (admin prompt) copies the DLL into the same
+plugin folder; use it for a standalone install not tied to the build dir.
+
+Installed Notepad++ only loads plugins from `%ProgramFiles%\Notepad++\plugins`,
+so the initial install needs elevation either way.
 Restart Notepad++; menu appears under **Plugins → iPhone Sync**.
 
 ## Menu commands
