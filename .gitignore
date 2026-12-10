@@ -1,0 +1,7 @@
+build/
+bin64/
+.vs/
+.vscode/
+*.user
+*.suo
+*.opensdf
