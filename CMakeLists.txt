@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(NppIphoneSync LANGUAGES CXX)
+project(NppIphoneSync LANGUAGES CXX RC)
 
 if(NOT WIN32)
     message(FATAL_ERROR "Notepad++ plugins are Windows-only")
@@ -14,6 +14,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_library(NppIphoneSync SHARED
     src/NppIphoneSync.cpp
     src/PluginDefinition.cpp
+    src/version.rc
     src/sync/LocalFileStore.cpp
     src/sync/Settings.cpp
     src/sync/SyncEngine.cpp

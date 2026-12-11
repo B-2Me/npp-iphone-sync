@@ -31,7 +31,9 @@ public:
     SyncEngine(std::filesystem::path localRoot,
                std::unique_ptr<IFileStore> remote,
                std::filesystem::path stateFile,
-               std::function<void(const std::wstring&)> log);
+               std::function<void(const std::wstring&)> log,
+               std::vector<std::wstring> exclude = {},
+               std::vector<std::wstring> include = {});
 
     SyncReport syncNow();
     // Copy a single file (by absolute local path) into the remote root by name.

@@ -1,0 +1,35 @@
+#include <windows.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION    NPPSYNC_VER_MAJOR, NPPSYNC_VER_MINOR, NPPSYNC_VER_PATCH, 0
+PRODUCTVERSION NPPSYNC_VER_MAJOR, NPPSYNC_VER_MINOR, NPPSYNC_VER_PATCH, 0
+FILEFLAGSMASK  VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+FILEFLAGS      VS_FF_DEBUG
+#else
+FILEFLAGS      0
+#endif
+FILEOS         VOS_NT_WINDOWS32
+FILETYPE       VFT_DLL
+FILESUBTYPE    VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "B-2Me"
+            VALUE "FileDescription",  "Notepad++ iPhone sync plugin"
+            VALUE "FileVersion",      NPPSYNC_VER_STR
+            VALUE "InternalName",     "NppIphoneSync"
+            VALUE "LegalCopyright",   "MIT License"
+            VALUE "OriginalFilename", "NppIphoneSync.dll"
+            VALUE "ProductName",      "NppIphoneSync"
+            VALUE "ProductVersion",   NPPSYNC_VER_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

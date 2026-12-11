@@ -110,7 +110,7 @@ void SyncWorker::drainOps()
     }
 
     if (push) {
-        auto remote = std::make_unique<LocalFileStore>(_s.remoteDir);
+        auto remote = std::make_unique<LocalFileStore>(_s.remoteDir, _s.exclude, _s.include);
         SyncEngine eng(_s.localDir, std::move(remote), _stateFile,
             [this](const std::wstring& m) { logLine(_logFile, m); });
         std::wstring err;
@@ -128,9 +128,10 @@ void SyncWorker::drainOps()
 
 void SyncWorker::doSync(const wchar_t* reason)
 {
-    auto remote = std::make_unique<LocalFileStore>(_s.remoteDir);
+    auto remote = std::make_unique<LocalFileStore>(_s.remoteDir, _s.exclude, _s.include);
     SyncEngine eng(_s.localDir, std::move(remote), _stateFile,
-        [this](const std::wstring& m) { logLine(_logFile, m); });
+        [this](const std::wstring& m) { logLine(_logFile, m); },
+        _s.exclude, _s.include);
     SyncReport rep = eng.syncNow();
 
     logLine(_logFile, std::wstring(L"sync (") + reason + L") " + rep.summary());

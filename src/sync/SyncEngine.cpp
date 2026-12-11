@@ -36,9 +36,10 @@ std::wstring SyncReport::summary() const
 }
 
 SyncEngine::SyncEngine(fs::path localRoot, std::unique_ptr<IFileStore> remote,
-                       fs::path stateFile, std::function<void(const std::wstring&)> log)
+                       fs::path stateFile, std::function<void(const std::wstring&)> log,
+                       std::vector<std::wstring> exclude, std::vector<std::wstring> include)
     : _localRoot(std::move(localRoot))
-    , _local(_localRoot)
+    , _local(_localRoot, std::move(exclude), std::move(include))
     , _remote(std::move(remote))
     , _stateFile(std::move(stateFile))
     , _log(std::move(log))

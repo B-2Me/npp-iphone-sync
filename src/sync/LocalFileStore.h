@@ -9,7 +9,13 @@ namespace nppis {
 // SMB share root, Syncthing folder, mounted drive, etc.
 class LocalFileStore final : public IFileStore {
 public:
-    explicit LocalFileStore(std::filesystem::path root) : _root(std::move(root)) {}
+    explicit LocalFileStore(std::filesystem::path root,
+                            std::vector<std::wstring> exclude = {},
+                            std::vector<std::wstring> include = {})
+        : _root(std::move(root))
+        , _exclude(std::move(exclude))
+        , _include(std::move(include))
+    {}
 
     bool available() override;
     bool list(std::vector<FileEntry>& out) override;
@@ -23,6 +29,7 @@ public:
 private:
     std::filesystem::path absPath(const std::wstring& rel) const;
     std::filesystem::path _root;
+    std::vector<std::wstring> _exclude, _include;
 };
 
 } // namespace nppis

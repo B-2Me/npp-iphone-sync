@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace nppis {
 
@@ -10,6 +11,8 @@ struct Settings {
     bool autoSync = true;       // sync on watcher events / poll
     bool syncOnSave = true;     // sync right after a file under localDir is saved
     int  pollSeconds = 30;      // fallback poll interval when dir watch is unavailable; 0 = off
+    std::vector<std::wstring> exclude; // glob patterns never synced (e.g. *.tmp, build/)
+    std::vector<std::wstring> include; // if non-empty, only matching files sync
 };
 
 Settings loadSettings(const std::wstring& iniPath);
