@@ -37,6 +37,11 @@ Settings loadSettings(const std::wstring& iniPath)
     };
     s.exclude = splitList(L"exclude");
     s.include = splitList(L"include");
+
+    s.gitAutoCommit = ::GetPrivateProfileIntW(L"sync", L"git_auto_commit", 0, iniPath.c_str()) != 0;
+    s.gitPush = ::GetPrivateProfileIntW(L"sync", L"git_push", 0, iniPath.c_str()) != 0;
+    n = ::GetPrivateProfileStringW(L"sync", L"git_commit_message", L"", buf, _countof(buf), iniPath.c_str());
+    s.gitCommitMessage.assign(buf, n);
     return s;
 }
 
@@ -84,7 +89,14 @@ void writeDefaultSettings(const std::wstring& iniPath)
         L"; (so '*.tmp' excludes x.tmp anywhere); a trailing '/' is a whole\r\n"
         L"; directory (so 'build/' excludes build dirs at any depth).\r\n"
         L"exclude=          ; never synced, e.g. exclude=*.tmp,build/\r\n"
-        L"include=          ; if set, ONLY matching files sync, e.g. include=*.md,*.txt\r\n";
+        L"include=          ; if set, ONLY matching files sync, e.g. include=*.md,*.txt\r\n"
+        L"\r\n"
+        L"; If remote_dir is a git working copy, commit its changes after syncs.\r\n"
+        L"; Requires git on PATH. Tip: add .stfolder/.stignore to that repo's\r\n"
+        L"; .gitignore if remote_dir is a Syncthing folder.\r\n"
+        L"git_auto_commit=0 ; 1 = git add -A + commit whenever the tree changes\r\n"
+        L"git_push=0        ; 1 = also git push after each auto-commit\r\n"
+        L"git_commit_message= ; empty = 'npp-iphone-sync auto-commit'\r\n";
 
     std::filesystem::create_directories(std::filesystem::path(iniPath).parent_path());
     std::ofstream f(iniPath, std::ios::binary | std::ios::trunc);

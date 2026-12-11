@@ -1,6 +1,7 @@
 #include "SyncWorker.h"
 #include "SyncEngine.h"
 #include "Util.h"
+#include <algorithm>
 #include <chrono>
 #include <vector>
 
@@ -52,6 +53,24 @@ struct DirWatch {
     }
     ~DirWatch() { close(); }
 };
+
+// Runs a command with no console window; returns the exit code or -1 on failure.
+int runHidden(const std::wstring& cmdline, const std::wstring& cwd, DWORD timeoutMs)
+{
+    STARTUPINFOW si{ sizeof(si) };
+    PROCESS_INFORMATION pi{};
+    std::vector<wchar_t> buf(cmdline.begin(), cmdline.end());
+    buf.push_back(L'\0');
+    if (!::CreateProcessW(nullptr, buf.data(), nullptr, nullptr, FALSE,
+            CREATE_NO_WINDOW, nullptr, cwd.c_str(), &si, &pi))
+        return -1;
+    ::WaitForSingleObject(pi.hProcess, timeoutMs);
+    DWORD code = DWORD(-1);
+    ::GetExitCodeProcess(pi.hProcess, &code);
+    ::CloseHandle(pi.hThread);
+    ::CloseHandle(pi.hProcess);
+    return (int)code;
+}
 
 } // namespace
 
@@ -144,6 +163,35 @@ void SyncWorker::doSync(const wchar_t* reason)
         ? rep.summary() + L"  [conflicts: see " + (_s.localDir + L"\\.conflicts") + L"]"
         : rep.summary());
     if (_onReport) _onReport(rep);
+    gitAutoCommit();
+}
+
+void SyncWorker::gitAutoCommit()
+{
+    if (!_s.gitAutoCommit || _s.remoteDir.empty()) return;
+    std::error_code ec;
+    if (!std::filesystem::is_directory(_s.remoteDir + L"\\.git", ec)) return;
+
+    // Check unconditionally: Syncthing may have written phone-side changes
+    // even when the report itself was a no-op. add+diff is cheap on a notes
+    // repo and --quiet skips the commit when nothing is staged.
+    const std::wstring git = L"git -C \"" + _s.remoteDir + L"\" ";
+    if (runHidden(git + L"add -A", _s.remoteDir, 30000) != 0) {
+        logLine(_logFile, L"git: 'add -A' failed (git on PATH? repo healthy?)");
+        return;
+    }
+    if (runHidden(git + L"diff --cached --quiet", _s.remoteDir, 15000) == 0)
+        return;
+
+    std::wstring msg = _s.gitCommitMessage.empty()
+        ? std::wstring(L"npp-iphone-sync auto-commit") : _s.gitCommitMessage;
+    msg.erase(std::remove(msg.begin(), msg.end(), L'"'), msg.end());
+    int rc = runHidden(git + L"commit -m \"" + msg + L"\"", _s.remoteDir, 30000);
+    logLine(_logFile, rc == 0 ? std::wstring(L"git: committed remote_dir changes")
+                              : L"git: commit failed (rc=" + std::to_wstring(rc) + L")");
+    if (rc == 0 && _s.gitPush)
+        logLine(_logFile, runHidden(git + L"push", _s.remoteDir, 60000) == 0
+            ? std::wstring(L"git: pushed") : L"git: push failed");
 }
 
 void SyncWorker::run()

@@ -35,6 +35,7 @@ private:
     void run();
     void drainOps();
     void doSync(const wchar_t* reason);
+    void gitAutoCommit();
 
     Settings _s;
     std::filesystem::path _stateFile;

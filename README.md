@@ -1,6 +1,6 @@
 # NppIphoneSync
 
-Private Notepad++ plugin that syncs a notes folder with an iPhone — **no Apple
+A Notepad++ plugin that syncs a notes folder with an iPhone — **no Apple
 Developer account required**. The plugin never talks to Apple; it syncs a local
 folder with a "remote" folder that your phone can reach through whatever
 transport you choose (SMB share, iCloud Drive, Syncthing, ...).
@@ -97,6 +97,13 @@ remote_dir=                                 ; folder the phone can reach
 auto_sync=1                                 ; watch/poll sync
 sync_on_save=1                              ; sync after saving inside local_dir
 poll_seconds=30                             ; fallback if dir watch fails; 0=off
+
+exclude=*.tmp,build/                        ; globs never synced ('*','?', trailing '/' = dir)
+include=                                    ; if set, ONLY matching files sync
+
+git_auto_commit=0                           ; commit remote_dir changes (if it's a git repo)
+git_push=0                                  ; also push after auto-commit
+git_commit_message=                         ; empty = 'npp-iphone-sync auto-commit'
 ```
 
 ## Build
@@ -136,6 +143,7 @@ Restart Notepad++; menu appears under **Plugins → iPhone Sync**.
 | Auto-sync                  | toggle watch/poll/save-triggered syncing            |
 | Open remote folder         | Explorer on `remote_dir`                            |
 | Settings...                | opens the INI in Notepad++ (save = live reload)     |
+| Sync panel                 | dockable status panel: last sync + conflict list     |
 
 ## Context-menu integration
 
@@ -156,11 +164,10 @@ per-user, no admin).
 ## Roadmap / ideas
 
 - `WebDavStore` backend (WinHTTP PROPFIND/GET/PUT) for self-hosted servers
-- dockable sync-status panel + conflict list UI
-- optional scheduled/auto-commit for git-backed `remote_dir`
-- per-extension filters, include/exclude globs
+- multiple `local_dir`/`remote_dir` pairs
+- publish to the Notepad++ plugins list (nppPluginList)
 
 ## License
 
 Plugin interface headers and DLL scaffolding derive from the official
-Notepad++ plugin template — GPL-2.0 (see `license.txt`). Private use only.
+Notepad++ plugin template — GPL-2.0 (see `license.txt`).

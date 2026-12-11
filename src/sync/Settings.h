@@ -13,6 +13,9 @@ struct Settings {
     int  pollSeconds = 30;      // fallback poll interval when dir watch is unavailable; 0 = off
     std::vector<std::wstring> exclude; // glob patterns never synced (e.g. *.tmp, build/)
     std::vector<std::wstring> include; // if non-empty, only matching files sync
+    bool gitAutoCommit = false;        // commit remote_dir changes when it's a git repo
+    bool gitPush = false;              // push after auto-commit
+    std::wstring gitCommitMessage;     // empty = default message
 };
 
 Settings loadSettings(const std::wstring& iniPath);
