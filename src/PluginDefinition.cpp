@@ -1,5 +1,7 @@
 #include "PluginDefinition.h"
+#include "SyncPanel.h"
 #include "menuCmdID.h"
+#include "resource.h"
 #include "sync/Settings.h"
 #include "sync/SyncWorker.h"
 #include "sync/Util.h"
@@ -15,7 +17,9 @@ static HMODULE g_module = nullptr;
 static std::unique_ptr<nppis::SyncWorker> g_worker;
 static nppis::Settings g_settings;
 static fs::path g_iniPath, g_stateFile, g_logFile;
+static SyncPanel g_panel;
 static constexpr int kAutoSyncIdx = 2;
+static constexpr int kPanelIdx = 5;
 static bool g_ready = false;
 
 static void setStatus(const std::wstring& msg)
@@ -41,6 +45,7 @@ void commandMenuInit()
     setCommand(2, TEXT("Auto-sync"),                  cmdToggleAutoSync, NULL, false);
     setCommand(3, TEXT("Open remote folder"),         cmdOpenRemote,     NULL, false);
     setCommand(4, TEXT("Settings..."),                cmdOpenSettings,   NULL, false);
+    setCommand(5, TEXT("Sync panel"),                 cmdTogglePanel,    NULL, false);
 }
 
 void commandMenuCleanUp()
@@ -61,7 +66,8 @@ static void startWorker()
 {
     g_worker = std::make_unique<nppis::SyncWorker>(
         g_settings, g_stateFile, g_logFile,
-        [](const std::wstring& m) { setStatus(m); });
+        [](const std::wstring& m) { setStatus(m); },
+        [](const nppis::SyncReport& r) { g_panel.showReport(r); });
     g_worker->start();
 }
 
@@ -88,6 +94,28 @@ void onNppReady()
     nppis::logLine(g_logFile, L"plugin ready; remote_dir=" +
         (g_settings.remoteDir.empty() ? std::wstring(L"(unset)") : g_settings.remoteDir));
 
+    g_panel.init((HINSTANCE)g_module, nppData._nppHandle);
+    g_panel.setLocalDir(g_settings.localDir);
+    g_panel.onSyncNow = [] { cmdSyncNow(); };
+    g_panel.onOpenConflict = [](const std::wstring& p) {
+        ::SendMessage(nppData._nppHandle, NPPM_DOOPEN, 0, (LPARAM)p.c_str());
+    };
+    g_panel.onVisibilityChange = [](bool v) {
+        ::SendMessage(nppData._nppHandle, NPPM_SETMENUITEMCHECK,
+            funcItem[kPanelIdx]._cmdID, v ? TRUE : FALSE);
+    };
+    if (HWND h = g_panel.create()) {
+        DockedWidgetData& d = g_panel.data();
+        d.hClient = h;
+        d.pszName = NPP_PLUGIN_NAME;
+        d.dlgID = kPanelIdx;
+        d.uMask = DWS_ICONTAB | DWS_DF_CONT_RIGHT;
+        d.hIconTab = (HICON)::LoadImageW((HINSTANCE)g_module,
+            MAKEINTRESOURCEW(IDI_NPPSYNC), IMAGE_ICON, 16, 16, 0);
+        d.pszModuleName = L"NppIphoneSync.dll";
+        ::SendMessage(nppData._nppHandle, NPPM_DMMREGASDCKDLG, 0, (LPARAM)&d);
+    }
+
     if (g_settings.remoteDir.empty()) {
         setStatus(L"remote_dir not set - choose 'Settings...' in the iPhone Sync menu");
         return;
@@ -108,6 +136,7 @@ void onNppFileSaved(UINT_PTR bufferId)
         g_settings = nppis::loadSettings(g_iniPath.wstring());
         if (g_settings.localDir.empty())
             g_settings.localDir = nppis::defaultLocalDir();
+        g_panel.setLocalDir(g_settings.localDir);
         g_worker.reset();
         ::SendMessage(nppData._nppHandle, NPPM_SETMENUITEMCHECK,
             funcItem[kAutoSyncIdx]._cmdID, g_settings.autoSync ? TRUE : FALSE);
@@ -127,6 +156,7 @@ void onNppShutdown()
 {
     g_ready = false;
     g_worker.reset(); // joins the worker thread
+    g_panel.destroy();
 }
 
 //--- menu commands ---------------------------------------------------------
@@ -186,4 +216,9 @@ void cmdOpenSettings()
     if (!fs::exists(g_iniPath))
         nppis::writeDefaultSettings(g_iniPath.wstring());
     ::SendMessage(nppData._nppHandle, NPPM_DOOPEN, 0, (LPARAM)g_iniPath.wstring().c_str());
+}
+
+void cmdTogglePanel()
+{
+    g_panel.toggle();
 }

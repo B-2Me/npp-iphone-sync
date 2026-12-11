@@ -56,11 +56,13 @@ struct DirWatch {
 } // namespace
 
 SyncWorker::SyncWorker(Settings s, std::filesystem::path stateFile,
-                       std::filesystem::path logFile, StatusFn status)
+                       std::filesystem::path logFile, StatusFn status,
+                       ReportFn onReport)
     : _s(std::move(s))
     , _stateFile(std::move(stateFile))
     , _logFile(std::move(logFile))
     , _status(std::move(status))
+    , _onReport(std::move(onReport))
 {
     _hStop = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
     _hKick = ::CreateEventW(nullptr, FALSE, FALSE, nullptr);
@@ -141,6 +143,7 @@ void SyncWorker::doSync(const wchar_t* reason)
     _status(rep.conflicts > 0
         ? rep.summary() + L"  [conflicts: see " + (_s.localDir + L"\\.conflicts") + L"]"
         : rep.summary());
+    if (_onReport) _onReport(rep);
 }
 
 void SyncWorker::run()

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Settings.h"
+#include "SyncEngine.h"
 #include <windows.h>
 #include <filesystem>
 #include <functional>
@@ -18,9 +19,11 @@ namespace nppis {
 class SyncWorker {
 public:
     using StatusFn = std::function<void(const std::wstring&)>;
+    using ReportFn = std::function<void(const SyncReport&)>;
 
     SyncWorker(Settings s, std::filesystem::path stateFile,
-               std::filesystem::path logFile, StatusFn status);
+               std::filesystem::path logFile, StatusFn status,
+               ReportFn onReport = nullptr);
     ~SyncWorker();
 
     void start();
@@ -37,6 +40,7 @@ private:
     std::filesystem::path _stateFile;
     std::filesystem::path _logFile;
     StatusFn _status;
+    ReportFn _onReport;
 
     std::thread _th;
     HANDLE _hStop = nullptr;

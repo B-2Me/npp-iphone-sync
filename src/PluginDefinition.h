@@ -6,7 +6,7 @@
 #include "PluginInterface.h"
 
 const TCHAR NPP_PLUGIN_NAME[] = TEXT("iPhone Sync");
-const int nbFunc = 5;
+const int nbFunc = 6;
 
 void pluginInit(HANDLE hModule);
 void pluginCleanUp();
@@ -26,5 +26,6 @@ void cmdSendCurrent();
 void cmdToggleAutoSync();
 void cmdOpenRemote();
 void cmdOpenSettings();
+void cmdTogglePanel();
 
 #endif // PLUGINDEFINITION_H

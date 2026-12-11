@@ -14,6 +14,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_library(NppIphoneSync SHARED
     src/NppIphoneSync.cpp
     src/PluginDefinition.cpp
+    src/SyncPanel.cpp
+    src/resources.rc
     src/version.rc
     src/sync/LocalFileStore.cpp
     src/sync/Settings.cpp
