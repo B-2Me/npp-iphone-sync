@@ -145,9 +145,11 @@ Restart Notepad++; menu appears under **Plugins → iPhone Sync**.
 <Item PluginEntryName="iPhone Sync" PluginCommandItemName="Send current file to phone" ItemNameAs="Send to phone"/>
 ```
 
-**Explorer right-click** — `tools\send-to-phone.reg` adds "Send to phone" to
-every file's context menu (copies into `local_dir`, per-user, no admin).
-Remove: `reg delete "HKCU\Software\Classes\*\shell\SendToPhone" /f`.
+**Explorer right-click → Send to** — drop a shortcut to
+`tools\send-to-phone.bat` into `shell:sendto`
+(`%APPDATA%\Microsoft\Windows\SendTo`) and it shows up as
+"Send to phone" for any file selection (copies into `local_dir`,
+per-user, no admin).
 
 ## Roadmap / ideas
 
