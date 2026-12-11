@@ -63,10 +63,12 @@ Traffic never leaves your LAN/tailnet. Notes live only on your hardware.
    Runestone etc.
 3. Fully encrypted device-to-device; no cloud at all.
 
-This repo's dev machine runs a dedicated instance at
-`http://127.0.0.1:18385` sharing `C:\Users\nates\Sync\NppSync` — see
-`docs/nerazimnet-ios.md` for pairing steps and the roadmap to a future
-NerazimNet iOS companion app.
+Setup sketch: run a Syncthing instance on the PC sharing `remote_dir`
+(a dedicated `syncthing.exe --home <dir>` with a pinned
+`listenAddresses` port avoids clashing with any existing instance), pair
+the phone by device ID, and share the folder. In Synctrain set the PC
+peer's address to `tcp://<pc-ip>:<port>` for direct LAN sync; note iOS
+only syncs while the app runs, so shorten the folder's rescan interval.
 
 ### Git (version history)
 
