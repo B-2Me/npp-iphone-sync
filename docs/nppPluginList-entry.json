@@ -1,0 +1,10 @@
+{
+	"folder-name": "NppIphoneSync",
+	"display-name": "iPhone Sync",
+	"version": "1.0.0",
+	"id": "5a6cbac5cbea453efc4eb1ebe9758648dfb209d7e9a46fa71297b42254a74280",
+	"repository": "https://github.com/B-2Me/npp-iphone-sync/releases/download/v1.0.0/NppIphoneSync.1.0.0.zip",
+	"description": "Two-way sync between a Notepad++-editable notes folder and a folder your iPhone can reach (SMB share, iCloud Drive, Syncthing). No Apple Developer account needed. Watch+poll hybrid, save-triggered sync, conflict preservation, glob filters, dockable status panel.",
+	"author": "B-2Me",
+	"homepage": "https://github.com/B-2Me/npp-iphone-sync"
+}
