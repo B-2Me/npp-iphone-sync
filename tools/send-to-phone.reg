@@ -1,0 +1,13 @@
+Windows Registry Editor Version 5.00
+
+; Adds "Send to phone" to the right-click menu of every file in Explorer.
+; Copies the file into local_dir (Documents\NppSync); the plugin then
+; merges it into the Syncthing folder. Per-user, no admin needed.
+; Remove with: reg delete "HKCU\Software\Classes\*\shell\SendToPhone" /f
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\SendToPhone]
+@="Send to phone"
+"Icon"="shell32.dll,43"
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\SendToPhone\command]
+@="cmd.exe /c copy /y \"%1\" \"C:\\Users\\nates\\Documents\\NppSync\\\""

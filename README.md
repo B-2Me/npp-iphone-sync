@@ -135,6 +135,20 @@ Restart Notepad++; menu appears under **Plugins → iPhone Sync**.
 | Open remote folder         | Explorer on `remote_dir`                            |
 | Settings...                | opens the INI in Notepad++ (save = live reload)     |
 
+## Context-menu integration
+
+**Editor right-click** — add to `%APPDATA%\Notepad++\contextMenu.xml` inside
+`<ScintillaContextMenu>` (restart NPP to apply):
+
+```xml
+<Item PluginEntryName="iPhone Sync" PluginCommandItemName="Sync now"/>
+<Item PluginEntryName="iPhone Sync" PluginCommandItemName="Send current file to phone" ItemNameAs="Send to phone"/>
+```
+
+**Explorer right-click** — `tools\send-to-phone.reg` adds "Send to phone" to
+every file's context menu (copies into `local_dir`, per-user, no admin).
+Remove: `reg delete "HKCU\Software\Classes\*\shell\SendToPhone" /f`.
+
 ## Roadmap / ideas
 
 - `WebDavStore` backend (WinHTTP PROPFIND/GET/PUT) for self-hosted servers
