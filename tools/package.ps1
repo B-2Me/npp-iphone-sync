@@ -2,7 +2,8 @@
 # nppPluginList expect: <PluginName>\<PluginName>.dll at the zip root.
 param(
     [string]$DllPath = "$PSScriptRoot\..\build\bin64\Release\NppIphoneSync.dll",
-    [string]$OutDir  = "$PSScriptRoot\..\dist"
+    [string]$OutDir  = "$PSScriptRoot\..\dist",
+    [string]$Suffix  = ""
 )
 
 $dll = Resolve-Path $DllPath -ErrorAction SilentlyContinue
@@ -17,7 +18,7 @@ New-Item -ItemType Directory -Force "$stage\NppIphoneSync" | Out-Null
 Copy-Item $dll "$stage\NppIphoneSync\NppIphoneSync.dll"
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-$zip = Join-Path (Resolve-Path $OutDir) "NppIphoneSync.$ver.zip"
+$zip = Join-Path (Resolve-Path $OutDir) "NppIphoneSync.$ver$Suffix.zip"
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path "$stage\NppIphoneSync" -DestinationPath $zip
 Remove-Item -Recurse -Force $stage

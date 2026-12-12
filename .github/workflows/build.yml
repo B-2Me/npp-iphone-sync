@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64,   suffix: x64 }
+          - { arch: Win32, suffix: x86 }
+          - { arch: ARM64, suffix: arm64 }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (${{ matrix.arch }})
+        run: cmake -S . -B build -A ${{ matrix.arch }}
+
+      - name: Build (${{ matrix.arch }})
+        run: cmake --build build --config Release
+
+      - name: Package
+        shell: pwsh
+        run: ./tools/package.ps1 -Suffix ".${{ matrix.suffix }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NppIphoneSync-${{ matrix.suffix }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          files: dist/*.zip
+          generate_release_notes: true
